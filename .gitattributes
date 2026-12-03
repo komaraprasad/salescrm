@@ -1,0 +1,7 @@
+# Server files must keep Linux line endings (LF) even when edited on Windows.
+deploy/*.sh text eol=lf
+deploy/*.service text eol=lf
+deploy/*.conf text eol=lf
+deploy/*.example text eol=lf
+build.sh text eol=lf
+render.yaml text eol=lf

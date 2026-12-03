@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}{{ title }} · CRM{% endblock %}
+{% block content %}<a class="crumb" href="{% if c %}{% url 'contact_detail' c.pk %}{% else %}{% url 'contact_list' %}{% endif %}">‹ {% if c %}Back to contact{% else %}Contacts{% endif %}</a>
+<div class="cp" style="padding-top:6px"><h1>{{ title }}</h1></div>
+<form method="post" class="card pad contact-form">{% csrf_token %}{{ form.non_field_errors }}
+<section><h3>Person</h3><div class="grid3">
+{% include "contacts/_field.html" with f=form.first_name %}{% include "contacts/_field.html" with f=form.last_name %}{% include "contacts/_field.html" with f=form.designation %}</div></section>
+<section><h3>Contact details</h3><div class="grid2">
+{% include "contacts/_field.html" with f=form.email %}{% include "contacts/_field.html" with f=form.alt_email %}
+{% include "contacts/_field.html" with f=form.phone %}{% include "contacts/_field.html" with f=form.mobile %}
+{% include "contacts/_field.html" with f=form.alternate_mobile %}{% include "contacts/_field.html" with f=form.linkedin_url %}</div></section>
+<section><h3>Company</h3><div class="grid3">
+{% include "contacts/_field.html" with f=form.account_name %}{% include "contacts/_field.html" with f=form.company %}{% include "contacts/_field.html" with f=form.company_website %}
+{% include "contacts/_field.html" with f=form.company_linkedin_url %}{% include "contacts/_field.html" with f=form.location %}</div></section>
+<section><h3>Assignment</h3><div class="grid3">
+{% include "contacts/_field.html" with f=form.currency %}{% include "contacts/_field.html" with f=form.sales_exec %}{% include "contacts/_field.html" with f=form.campaign %}</div></section>
+<section><h3>Comment</h3>{% include "contacts/_field.html" with f=form.comment wide=True %}</section>
+<div class="form-actions"><a class="btn" href="{% if c %}{% url 'contact_detail' c.pk %}{% else %}{% url 'contact_list' %}{% endif %}">Cancel</a><button class="btn primary">Save</button></div></form>{% endblock %}

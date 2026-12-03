@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Log in · CRM{% endblock %}
+{% block content %}<div class="login card pad"><div class="login-head"><span class="login-mark" aria-hidden="true"></span><h2>SalesCRM</h2><p class="muted">Log in with the account your admin gave you.</p></div>
+<form method="post">{% csrf_token %}{% if form.errors %}<div class="msg error">Wrong username or password.</div>{% endif %}
+<div class="field"><label>Username</label>{{ form.username }}</div><div class="field"><label>Password</label>{{ form.password }}</div>
+<input type="hidden" name="next" value="{{ next }}"><button class="btn primary" style="width:100%">Log in</button></form></div>{% endblock %}

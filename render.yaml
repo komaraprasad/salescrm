@@ -1,0 +1,28 @@
+# Render blueprint for SalesCRM (free web service). The database lives on Neon; see deploy/README-render.md.
+services:
+  - type: web
+    name: salescrm
+    runtime: python
+    plan: free
+    region: singapore              # closest Render region to India; create the Neon database in Singapore too
+    buildCommand: bash build.sh
+    # One process with 4 threads keeps memory inside the free 512 MB; 300 s lets a 200,000-row CSV upload finish.
+    startCommand: gunicorn crm.wsgi:application --workers 1 --threads 4 --timeout 300
+    healthCheckPath: /login/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_HTTPS
+        value: "1"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true          # Render makes a long random key
+      - key: DATABASE_URL
+        sync: false                  # paste the Neon connection string when Render asks
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false                  # first Admin login, created on the first deploy
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false

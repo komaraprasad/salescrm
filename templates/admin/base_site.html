@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | SalesCRM admin{% endblock %}
+{% block extrastyle %}{{ block.super }}<style>
+  /* Match the CRM: deep teal-ink header, marigold accent. */
+  :root, html[data-theme="light"] {
+    --header-bg: #0F3D3E; --header-color: #CFE3E1; --header-link-color: #FFFFFF; --header-branding-color: #FFFFFF;
+    --breadcrumbs-bg: #14504F; --breadcrumbs-link-fg: #FFFFFF; --breadcrumbs-fg: #CFE3E1;
+    --primary: #14504F; --secondary: #0F3D3E; --link-fg: #1B6563; --link-hover-color: #0F3D3E;
+    --button-bg: #1B6563; --button-hover-bg: #0F3D3E; --default-button-bg: #D98A1F; --default-button-hover-bg: #B8740F;
+    --accent: #F2A541;
+  }
+  #header { align-items: center; }
+  #site-name a { font-weight: 700; letter-spacing: .01em; }
+  .crm-back { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0; padding: 8px 16px; border-radius: 6px;
+    background: #F2A541; color: #2B1A02 !important; font-weight: 700; font-size: 14px; text-decoration: none !important; }
+  .crm-back:hover { background: #D98A1F; }
+  .crm-hint { color: #CFE3E1; font-size: 13px; margin-left: 12px; }
+</style>{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">SalesCRM · Users &amp; settings</a></div>{% endblock %}
+{% block nav-global %}<a class="crm-back" href="{% url 'contact_list' %}">‹ Back to CRM</a><span class="crm-hint">Contacts, Pipeline and Reports are in the CRM.</span>{% endblock %}

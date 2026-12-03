@@ -1,0 +1,21 @@
+# systemd unit: runs SalesCRM with gunicorn. Installed to /etc/systemd/system/salescrm.service by setup_server.sh.
+[Unit]
+Description=SalesCRM (Django, gunicorn)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+User=salescrm
+Group=www-data
+WorkingDirectory=/srv/salescrm/app
+EnvironmentFile=/etc/salescrm.env
+RuntimeDirectory=salescrm
+# 3 workers; 300 s timeout so a 200,000-row upload (about 1-1.5 minutes) is never cut off.
+ExecStart=/srv/salescrm/venv/bin/gunicorn crm.wsgi:application \
+    --workers 3 --timeout 300 --bind unix:/run/salescrm/gunicorn.sock --umask 007 \
+    --access-logfile - --error-logfile -
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

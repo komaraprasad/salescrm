@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load static %}{% block title %}Pipeline · CRM{% endblock %}
+{% block content %}<div class="cp"><h1>Pipeline</h1><span class="muted">Drag a card to another column to move the deal.</span>
+{% if owners %}<form method="get" style="margin-left:auto"><select name="owner" onchange="this.form.submit()"><option value="">All owners</option>{% for o in owners %}<option value="{{ o.id }}" {% if owner == o.id|stringformat:'s' %}selected{% endif %}>{{ o }}</option>{% endfor %}</select></form>{% endif %}</div>
+<div class="kanban">{% for col in columns %}<div class="col {% if col.stage.is_won %}won{% endif %}{% if col.stage.is_lost %} lost{% endif %}" data-stage="{{ col.stage.id }}">
+<h3>{{ col.stage.name }} <span class="muted">{{ col.count }}</span><span class="sum">{{ col.total|floatformat:"0g" }}</span></h3>
+<div class="dropzone">{% for d in col.deals %}<div class="deal" draggable="true" data-deal="{{ d.id }}"><div class="t">{{ d.title }}</div>
+<a href="{% url 'contact_detail' d.contact_id %}">{{ d.contact.full_name|default:d.contact.email }}</a><div class="deal-foot"><b>{{ d.value|floatformat:"0g" }}</b><span class="owner">{% if d.contact.sales_exec %}<i class="av" aria-hidden="true">{{ d.contact.sales_exec|stringformat:"s"|slice:":1"|upper }}</i>{% endif %}{{ d.contact.sales_exec|default:"unassigned" }}</span></div></div>{% endfor %}</div>{% if col.capped %}<p class="col-cap muted">Showing {{ col.deals|length }} of {{ col.count }}</p>{% endif %}</div>{% endfor %}</div>
+<form id="csrf">{% csrf_token %}</form>{% endblock %}
+{% block scripts %}<script src="{% static 'pipeline/kanban.js' %}"></script>{% endblock %}

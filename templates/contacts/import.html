@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Bulk upload · CRM{% endblock %}
+{% block content %}<div class="cp"><h1>Bulk upload contacts</h1><a class="btn" href="{% url 'import_template' %}">Download CSV template</a></div>
+{% if error %}<div class="msg error">{{ error }}</div>{% endif %}
+{% if report %}<div class="card pad" style="margin-bottom:16px"><h3 style="margin-top:0">Upload finished in {{ seconds }}s</h3>
+<div class="stats result-stats"><div class="card stat"><b>{{ report.total_rows|floatformat:"0g" }}</b>row{{ report.total_rows|pluralize }} read</div><div class="card stat"><b>{{ report.created|floatformat:"0g" }}</b>contact{{ report.created|pluralize }} added</div>
+<div class="card stat"><b>{{ report.updated|floatformat:"0g" }}</b>updated</div><div class="card stat"><b>{{ report.unchanged|floatformat:"0g" }}</b>unchanged</div>
+<div class="card stat"><b>{{ report.duplicates|length|floatformat:"0g" }}</b>duplicate{{ report.duplicates|length|pluralize }} skipped</div><div class="card stat"><b>{{ report.rejected|length|floatformat:"0g" }}</b>row{{ report.rejected|length|pluralize }} rejected</div></div>
+{% for n in report.notes %}<p class="muted">ℹ {{ n }}</p>{% endfor %}
+{% if report.rejected or report.duplicates %}<p><a class="btn primary" href="{% url 'import_report' %}">Download rejected &amp; duplicate rows (CSV)</a> <span class="muted">Fix the rows, then upload that file again.</span></p>{% endif %}
+{% if rejected_preview %}<h4>First {{ rejected_preview|length }} rejected row{{ rejected_preview|length|pluralize }}</h4><table class="list"><tr><th>Row</th><th>Email</th><th>Reason</th></tr>{% for i in rejected_preview %}<tr><td>{{ i.row }}</td><td>{{ i.email }}</td><td>{{ i.reason }}</td></tr>{% endfor %}</table>{% endif %}
+{% if duplicates_preview %}<h4>First {{ duplicates_preview|length }} duplicate{{ duplicates_preview|length|pluralize }}</h4><table class="list"><tr><th>Row</th><th>Email</th><th>Why</th></tr>{% for i in duplicates_preview %}<tr><td>{{ i.row }}</td><td>{{ i.email }}</td><td>{{ i.reason }}</td></tr>{% endfor %}</table>{% endif %}</div>{% endif %}
+<form method="post" enctype="multipart/form-data" class="card pad" onsubmit="document.getElementById('go').disabled=true;document.getElementById('wait').style.display='block'">{% csrf_token %}
+<div class="upload-grid"><div><div class="field"><label>CSV or Excel (.xlsx) file — up to {{ max_rows }} rows</label><input type="file" name="file" accept=".csv,.xlsx" required></div>
+{% if can_create_lookups %}<label><input type="checkbox" name="create_lookups"> Create campaigns and locations that don't exist yet (otherwise those rows are rejected)</label>{% endif %}
+<label><input type="checkbox" name="update_existing"> Update existing contacts instead of skipping them</label></div>
+<div class="rules"><h4>Import rules</h4><ul class="muted"><li>Required column: <b>Email</b>. Duplicate emails are skipped unless you tick "Update existing contacts"; then only filled-in cells overwrite, blank cells never erase data.</li><li>Phone numbers without a country code are treated as India (+91).</li>
+<li>Rows are checked one by one; bad rows never stop the good ones.</li>{% if not can_create_lookups %}<li>Your uploads are assigned to you.</li>{% endif %}</ul></div></div>
+<button id="go" class="btn primary">Upload</button><p id="wait" class="muted" style="display:none">Uploading… a file with 200,000 rows can take a few minutes. Keep this page open.</p></form>{% endblock %}
