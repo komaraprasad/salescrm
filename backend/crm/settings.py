@@ -15,7 +15,8 @@ from pathlib import Path
 import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent  # the backend/ folder
+FRONTEND_DIR = BASE_DIR.parent / "frontend"  # HTML templates and static files (CSS, JavaScript)
 
 
 # Quick-start development settings - unsuitable for production
@@ -75,7 +76,7 @@ ROOT_URLCONF = "crm.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR / "templates"],
+        "DIRS": [FRONTEND_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -157,7 +158,7 @@ AUTH_USER_MODEL = 'accounts.User'
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'contact_list'
 LOGOUT_REDIRECT_URL = 'login'
-STATICFILES_DIRS = [BASE_DIR / 'static']
+STATICFILES_DIRS = [FRONTEND_DIR / "static"]
 DEFAULT_PHONE_REGION = 'IN'
 UNATTENDED_DAYS = 3
 DATA_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024

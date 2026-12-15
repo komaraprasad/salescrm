@@ -62,17 +62,17 @@ It prints `==> 1/9` … `==> 9/9` and ends with **"Done. SalesCRM is running at 
 ## 7. Create the first Admin login
 Still on the server, run the command the script printed at the end:
 ```bash
-sudo -u salescrm bash -c 'set -a; . /etc/salescrm.env; set +a; cd /srv/salescrm/app; /srv/salescrm/venv/bin/python manage.py createsuperuser'
+sudo -u salescrm bash -c 'set -a; . /etc/salescrm.env; set +a; cd /srv/salescrm/app/backend; /srv/salescrm/venv/bin/python manage.py createsuperuser'
 ```
 Open `https://<your-domain>`, log in, and add your team in **Users & settings** (Role + Manager).
 
 **Optional – bring your existing users from your PC** (passwords included, stored as secure hashes):
-on your PC run `python manage.py dumpdata accounts.User --indent 2 -o users.json`, copy `users.json` to the server with
+on your PC, in the `backend` folder, run `python manage.py dumpdata accounts.User --indent 2 -o users.json`, copy `users.json` to the server with
 `scp`, then on the server:
 ```bash
-sudo cp ~/users.json /srv/salescrm/app/ && sudo chown salescrm /srv/salescrm/app/users.json
-sudo -u salescrm bash -c 'set -a; . /etc/salescrm.env; set +a; cd /srv/salescrm/app; /srv/salescrm/venv/bin/python manage.py loaddata users.json'
-sudo rm /srv/salescrm/app/users.json
+sudo cp ~/users.json /srv/salescrm/app/backend/ && sudo chown salescrm /srv/salescrm/app/backend/users.json
+sudo -u salescrm bash -c 'set -a; . /etc/salescrm.env; set +a; cd /srv/salescrm/app/backend; /srv/salescrm/venv/bin/python manage.py loaddata users.json'
+sudo rm /srv/salescrm/app/backend/users.json
 ```
 
 ---

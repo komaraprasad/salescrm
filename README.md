@@ -4,12 +4,24 @@ An internal sales CRM: contacts with **bulk upload (CSV / Excel, up to 250,000 r
 activity log, role-based access (Admin, Sales Head, SDE, BDE), export, reports and an audit log.
 Django + PostgreSQL (SQLite for quick local trials). All components are free and open source.
 
+## Project layout
+```
+frontend/    templates/ (HTML pages) and static/ (CSS, pipeline JavaScript)
+backend/     manage.py, settings (crm/), the apps (accounts, contacts, pipeline, activities, audit, reports),
+             tests/ and scripts/; the local database db.sqlite3 and upload reports (var/) are also here
+deploy/      server setup files and deployment guides
+docs/        delivery notes and design documents
+render.yaml, build.sh    used by Render; they must stay in the top folder
+```
+Run all `python manage.py ...` and `pytest` commands from the `backend` folder.
+
 ## Run it on Windows 11 (VS Code terminal)
 
 ```powershell
 cd path\to\crm
 py -m venv .venv
 .venv\Scripts\activate
+cd backend
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py createsuperuser          # this user becomes the Admin (CEO/CBO)
@@ -31,6 +43,7 @@ python manage.py migrate
 The migrations enable the `pg_trgm` extension for fast text search (the database user needs permission to create extensions, or run `CREATE EXTENSION pg_trgm;` once as a superuser).
 
 ## Tests
+From the `backend` folder:
 ```powershell
 pytest                       # 117 fast tests; the perf test is skipped (uses SQLite unless DATABASE_URL is set)
 pytest -m perf -s            # 200,000-contact scale test (use PostgreSQL)
@@ -61,7 +74,7 @@ python scripts\make_fake_contacts.py --count 200000 --out fake_200k.csv   # samp
 | Delete (soft, recoverable in /admin) | yes | no | no |
 | Manage users, campaigns | yes | no | no |
 
-Change a rule in one place: `accounts/roles.py`.
+Change a rule in one place: `backend/accounts/roles.py`.
 
 ## Going live (checklist)
 **Free hosting without a card (Render + Neon):** follow [deploy/README-render.md](deploy/README-render.md).

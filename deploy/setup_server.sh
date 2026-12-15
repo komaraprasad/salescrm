@@ -43,7 +43,7 @@ step "3/9 Creating the app user and folders"
 id salescrm >/dev/null 2>&1 || useradd --system --home "$ROOT" --shell /usr/sbin/nologin --gid www-data salescrm
 mkdir -p "$APP" "$ROOT/backups"
 tar -xzf "$BUNDLE" -C "$APP"
-mkdir -p "$APP/var/import_reports"
+mkdir -p "$APP/backend/var/import_reports"
 chown -R salescrm:www-data "$ROOT"
 
 step "4/9 Creating the PostgreSQL database"
@@ -70,8 +70,8 @@ chmod 640 "$ENVF"
 step "6/9 Installing Python packages and preparing the app"
 [ -d "$ROOT/venv" ] || sudo -u salescrm python3 -m venv "$ROOT/venv"
 sudo -u salescrm "$ROOT/venv/bin/pip" install --upgrade pip
-sudo -u salescrm "$ROOT/venv/bin/pip" install -r "$APP/requirements.txt"
-run() { sudo -u salescrm bash -c "set -a; . $ENVF; set +a; cd $APP; $ROOT/venv/bin/python manage.py $*"; }
+sudo -u salescrm "$ROOT/venv/bin/pip" install -r "$APP/backend/requirements.txt"
+run() { sudo -u salescrm bash -c "set -a; . $ENVF; set +a; cd $APP/backend; $ROOT/venv/bin/python manage.py $*"; }
 run migrate --noinput
 run collectstatic --noinput
 
@@ -104,4 +104,4 @@ echo "30 2 * * * root /usr/local/bin/salescrm-backup" > /etc/cron.d/salescrm-bac
 echo
 echo "Done. SalesCRM is running at $URL"
 echo "Next: create the first Admin login:"
-echo "  sudo -u salescrm bash -c 'set -a; . $ENVF; set +a; cd $APP; $ROOT/venv/bin/python manage.py createsuperuser'"
+echo "  sudo -u salescrm bash -c 'set -a; . $ENVF; set +a; cd $APP/backend; $ROOT/venv/bin/python manage.py createsuperuser'"

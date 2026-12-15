@@ -7,7 +7,7 @@ services:
     region: singapore              # closest Render region to India; create the Neon database in Singapore too
     buildCommand: bash build.sh
     # One process with 4 threads keeps memory inside the free 512 MB; 300 s lets a 200,000-row CSV upload finish.
-    startCommand: gunicorn crm.wsgi:application --workers 1 --threads 4 --timeout 300
+    startCommand: gunicorn --chdir backend crm.wsgi:application --workers 1 --threads 4 --timeout 300
     healthCheckPath: /login/
     envVars:
       - key: PYTHON_VERSION

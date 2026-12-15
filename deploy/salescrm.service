@@ -7,7 +7,7 @@ Requires=postgresql.service
 [Service]
 User=salescrm
 Group=www-data
-WorkingDirectory=/srv/salescrm/app
+WorkingDirectory=/srv/salescrm/app/backend
 EnvironmentFile=/etc/salescrm.env
 RuntimeDirectory=salescrm
 # 3 workers; 300 s timeout so a 200,000-row upload (about 1-1.5 minutes) is never cut off.

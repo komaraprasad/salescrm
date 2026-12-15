@@ -2,6 +2,7 @@
 # Render build step (see render.yaml): install packages, collect static files, update the database,
 # and create the first Admin login once if DJANGO_SUPERUSER_USERNAME / DJANGO_SUPERUSER_PASSWORD are set.
 set -o errexit
+cd "$(dirname "$0")/backend"  # manage.py and requirements.txt live here
 
 pip install --upgrade pip
 pip install -r requirements.txt

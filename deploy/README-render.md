@@ -70,6 +70,7 @@ Render rebuilds and redeploys by itself (migrations run automatically). Watch it
 ## Copying your existing users from your PC (optional)
 Instead of re-creating Harsh, Anish and Prasad, you can copy them (passwords are copied as secure hashes):
 ```powershell
+cd backend
 $env:DJANGO_DEBUG = "1"
 python manage.py dumpdata accounts.User --indent 2 -o users.json      # from your local database
 $env:DATABASE_URL = "<the Neon connection string>"
@@ -84,6 +85,7 @@ Do this **before** step 3 (or leave the `DJANGO_SUPERUSER_*` fields empty), so t
   (**Branches → Restore**). Check how many days your plan keeps.
 - For your own copy, run on your PC:
   ```powershell
+  cd backend
   $env:DJANGO_DEBUG = "1"
   $env:DATABASE_URL = "<the Neon connection string>"
   python manage.py dumpdata --exclude contenttypes --exclude auth.permission --exclude sessions -o backup.json

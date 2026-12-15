@@ -6,6 +6,7 @@ activity log (notes, calls, tasks), reports, roles. The headline feature is **bu
 Excel file**, with row-level validation, duplicate protection and a downloadable list of rejected rows.
 
 ## Demo flow (10 minutes)
+Run the commands from the `backend` folder.
 1. `python manage.py seed_demo --password <pw>`; log in as `saleshead`.
 2. **Contacts**: search, filter by campaign/location/exec, open a contact, add a note/call/task and a deal.
 3. **Pipeline**: drag a deal between stages (Won/Lost stamp a close date).
@@ -63,7 +64,7 @@ Excel file**, with row-level validation, duplicate protection and a downloadable
 
 ## My decisions (change any of them)
 - Email is required for every contact (it is the duplicate key). Phone-only leads cannot be imported.
-- Every role may bulk upload; SDE/BDE rows always belong to the uploader. (`accounts/roles.py::can_import`)
+- Every role may bulk upload; SDE/BDE rows always belong to the uploader. (`backend/accounts/roles.py::can_import`)
 - Duplicates are skipped by default. An optional "Update existing contacts" tick updates matched contacts instead (filled-in cells only; SDE/BDE only their own contacts). Missing campaign/location rows are rejected unless the uploader is Admin/Sales Head and ticks "create".
 - SDE and BDE have identical permissions. Delete is soft and Admin-only.
 - Phones without a country code are treated as +91 (`DEFAULT_PHONE_REGION`).
