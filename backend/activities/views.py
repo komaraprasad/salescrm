@@ -21,7 +21,10 @@ def activity_add(request, contact_id):
         return redirect("contact_detail", pk=contact.pk)
     due = None
     if request.POST.get("due_at"):
-        due = parse_datetime(request.POST["due_at"])
+        try:
+            due = parse_datetime(request.POST["due_at"])
+        except ValueError:  # right format but impossible, e.g. month 13
+            due = None
         if due is None:
             messages.error(request, "That due date is not valid.")
             return redirect("contact_detail", pk=contact.pk)

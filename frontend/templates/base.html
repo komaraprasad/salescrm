@@ -8,6 +8,7 @@
 <a href="{% url 'reports' %}" class="{% if request.resolver_match.url_name == 'reports' %}active{% endif %}">Reports</a>
 {% if user.is_staff %}<a href="/admin/">Users &amp; settings</a>{% endif %}
 <span class="sp"></span><span class="badge">{{ user.get_role_display }}</span><span style="padding:0 8px">{{ user }}</span>
+<a href="{% url 'password_change' %}" class="{% if request.resolver_match.url_name == 'password_change' %}active{% endif %}">Change password</a>
 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linklike">Log out</button></form></nav>{% endif %}
 <div class="wrap">{% if messages %}<div class="msgs">{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
 {% block content %}{% endblock %}</div>{% block scripts %}{% endblock %}</body></html>

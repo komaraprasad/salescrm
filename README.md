@@ -45,7 +45,7 @@ The migrations enable the `pg_trgm` extension for fast text search (the database
 ## Tests
 From the `backend` folder:
 ```powershell
-pytest                       # 117 fast tests; the perf test is skipped (uses SQLite unless DATABASE_URL is set)
+pytest                       # 152 fast tests; the perf test is skipped (uses SQLite unless DATABASE_URL is set)
 pytest -m perf -s            # 200,000-contact scale test (use PostgreSQL)
 python scripts\make_fake_contacts.py --count 200000 --out fake_200k.csv   # sample big file to try the upload
 ```
@@ -62,6 +62,7 @@ python scripts\make_fake_contacts.py --count 200000 --out fake_200k.csv   # samp
 - Bad rows never stop good ones. You get counts on screen and a downloadable CSV of rejected + duplicate rows with the reason.
 - Sales Exec: Admin / Sales Head can name any user (username, email or full name; blank = unassigned). SDE/BDE uploads are always assigned to the uploader.
   *Sales Manager* is filled automatically from the exec's manager; *IST* is filled with the upload time.
+- Text that is too long for a field (e.g. a First Name over 120 characters) rejects only that row, with the reason.
 - Campaign / Location / Currency must already exist unless Admin/Sales Head tick "Create campaigns and locations that don't exist yet".
 
 ## Roles
@@ -70,11 +71,14 @@ python scripts\make_fake_contacts.py --count 200000 --out fake_200k.csv   # samp
 | See contacts & deals | all | all | own only |
 | Bulk upload | yes | yes | yes (assigned to self) |
 | Export CSV | yes | yes | no |
+| Change own password | yes | yes | yes |
 | Bulk assign / reassign | yes | yes | no |
 | Delete (soft, recoverable in /admin) | yes | no | no |
 | Manage users, campaigns | yes | no | no |
 
 Change a rule in one place: `backend/accounts/roles.py`.
+
+After 10 wrong passwords a username is locked for 15 minutes (`backend/accounts/lockout.py`).
 
 ## Going live (checklist)
 **Free hosting without a card (Render + Neon):** follow [deploy/README-render.md](deploy/README-render.md).

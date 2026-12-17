@@ -52,7 +52,7 @@ Run the commands from the `backend` folder.
 | Same file again with update mode | 42.3 s: 0 added, 0 updated, 194,002 unchanged, 1,999 duplicates (repeated inside the file), 3,999 rejected |
 | Same file with one column (Designation) changed on every row, update mode | 59.1 s: 194,002 updated, 0 unchanged, 1,999 duplicates, 3,999 rejected; all 194,002 contacts show the new value |
 | **"Ask your data"** | built, measured (27/30 on qwen2.5:7b) and then removed at the user's request on 2026-12-03; a copy of its code is in `removed_ask_backup/` next to the project |
-| **Current automated tests** | 117 passed, 1 deselected (perf), after the Ask tests were removed |
+| **Current automated tests** | 152 passed, 1 deselected (perf), on Windows 11 with SQLite, 2026-12-17 |
 
 ## What was NOT tested
 - **Not deployed**: no production run (HTTPS, web server, backups). `DJANGO_DEBUG=0` needs a real `DJANGO_SECRET_KEY`.

@@ -50,6 +50,11 @@ UPDATABLE = TEXT_FIELDS + ["alt_email", "phone", "mobile", "alternate_mobile", "
 UPDATABLE_SOURCES = [f[:-3] if f.endswith("_id") else f for f in UPDATABLE]  # names used by get()
 ATTR_BY_FIELD = {"campaign": "campaign_id", "location": "location_id", "sales_exec": "sales_exec_id"}
 CURRENCY_CODES = {c for c, _ in CURRENCIES}
+# Longest text each column can hold. PostgreSQL refuses longer values, which would fail the whole upload.
+LABEL_BY_FIELD = dict(zip(FIELD_BY_KEY.values(), FIELD_LABELS))
+MAX_LENGTH = {f: Contact._meta.get_field(f).max_length for f in (
+    "account_name", "company", "first_name", "last_name", "designation", "linkedin_url", "company_linkedin_url",
+    "company_website")}
 
 
 class ImportFileError(Exception):
@@ -80,8 +85,13 @@ def _cell(v) -> str:
         return ""
     if isinstance(v, float) and v.is_integer():
         return str(int(v))
-    text = str(v).strip()
+    text = str(v).replace("\x00", "").strip()  # PostgreSQL cannot store NUL characters
     return text[1:].strip() if text.startswith("'") else text  # Excel's text-marker apostrophe
+
+
+def _check_length(field_name, value, limit):
+    if len(value) > limit:
+        raise ValueError(f"{LABEL_BY_FIELD[field_name]} is too long ({len(value):,} characters, the limit is {limit})")
 
 
 def _read_rows(file, filename: str):
@@ -230,6 +240,8 @@ def import_contacts(file, filename: str, actor, create_lookups: bool = False,
                 c.linkedin_url = normalize_linkedin(get("linkedin_url"))
                 c.company_linkedin_url = normalize_linkedin(get("company_linkedin_url"))
                 c.company_website = normalize_website(get("company_website"))
+                for f, limit in MAX_LENGTH.items():
+                    _check_length(f, getattr(c, f), limit)
                 cur = get("currency").upper()
                 if cur and cur not in CURRENCY_CODES:
                     raise ValueError(f"Unknown currency {cur!r}")
@@ -243,6 +255,7 @@ def import_contacts(file, filename: str, actor, create_lookups: bool = False,
                         if obj is None:
                             if not create_lookups:
                                 raise ValueError(f"Unknown {attr} {name!r}")
+                            _check_length(attr, name, model._meta.get_field("name").max_length)
                             obj, _ = model.objects.get_or_create(name=name)
                             store[name.lower()] = obj
                         setattr(c, attr, obj)

@@ -95,7 +95,11 @@ WSGI_APPLICATION = "crm.wsgi.application"
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
-    'default': dj_database_url.config(default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=60)
+    'default': dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=60,
+        conn_health_checks=True,            # replace a connection that Neon closed while idle
+        disable_server_side_cursors=True,   # they don't survive a pooled connection (Neon's "-pooler" address)
+    )
 }
 
 
@@ -155,6 +159,10 @@ LOGGING = {
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = 'accounts.User'
+AUTHENTICATION_BACKENDS = [
+    "accounts.lockout.LockoutBackend",  # must be first: refuses a username after too many wrong passwords
+    "django.contrib.auth.backends.ModelBackend",
+]
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'contact_list'
 LOGOUT_REDIRECT_URL = 'login'

@@ -19,3 +19,9 @@ class User(AbstractUser):
         # Role is the source of truth for staff/superuser, so demoting an Admin really demotes them.
         self.is_staff = self.is_superuser = self.role == Role.ADMIN
         super().save(*args, **kwargs)
+
+
+class LoginFailure(models.Model):
+    """One wrong password, kept only long enough to limit guessing (see lockout.py)."""
+    username = models.CharField(max_length=150, db_index=True)  # lower case; may not be a real user
+    at = models.DateTimeField(auto_now_add=True, db_index=True)

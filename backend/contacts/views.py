@@ -144,10 +144,14 @@ def bulk_action(request):
     if n == 0:
         messages.warning(request, "No contacts selected.")
     elif action == "assign":
-        owner = get_object_or_404(User, pk=request.POST.get("owner"), is_active=True)
-        qs.update(sales_exec=owner, sales_manager=owner.manager)
-        record_event(request.user, "update", "Contact", "", {"bulk_assign": n, "to": owner.username})
-        messages.success(request, f"{n:,} contact{'' if n == 1 else 's'} assigned to {owner}.")
+        owner_id = request.POST.get("owner", "")
+        owner = User.objects.filter(pk=owner_id, is_active=True).first() if owner_id.isdecimal() else None
+        if owner is None:
+            messages.error(request, "Choose a person to assign to, then click Assign again.")
+        else:
+            qs.update(sales_exec=owner, sales_manager=owner.manager)
+            record_event(request.user, "update", "Contact", "", {"bulk_assign": n, "to": owner.username})
+            messages.success(request, f"{n:,} contact{'' if n == 1 else 's'} assigned to {owner}.")
     else:
         qs.update(deleted_at=timezone.now())
         record_event(request.user, "delete", "Contact", "", {"bulk_delete": n})
